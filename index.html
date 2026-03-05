@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ticket Zone 🎟️</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Firebase v8 compat (Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <!-- Firebase config + db init -->
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <a class="nav-logo" href="index.html">TICKET<span>ZONE</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Events</a></li>
+      <li><a href="admin.html" class="admin-link">Admin Panel</a></li>
+    </ul>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <span class="hero-eyebrow">🔥 Live Events & Experiences</span>
+    <h1>YOUR <span class="highlight">NEXT</span><br>ADVENTURE<br>STARTS HERE</h1>
+    <p>Browse events, grab your tickets instantly and make memories that last a lifetime.</p>
+  </section>
+
+  <!-- ===== FILTER BAR ===== -->
+  <div class="filter-bar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Search events, venues…" autocomplete="off">
+    </div>
+    <button class="filter-btn active" data-filter="All">All</button>
+    <button class="filter-btn" data-filter="Music">🎵 Music</button>
+    <button class="filter-btn" data-filter="Sports">⚽ Sports</button>
+    <button class="filter-btn" data-filter="Comedy">😂 Comedy</button>
+    <button class="filter-btn" data-filter="Conference">💻 Tech</button>
+    <button class="filter-btn" data-filter="Art">🎨 Art</button>
+    <button class="filter-btn" data-filter="Film">🎬 Film</button>
+  </div>
+
+  <!-- ===== EVENTS GRID ===== -->
+  <section id="events-section">
+    <h2 class="section-title">UPCOMING <span>EVENTS</span></h2>
+    <div class="events-grid" id="events-grid">
+      <div class="loading-state"><div class="spinner"></div><p>Loading events…</p></div>
+    </div>
+  </section>
+
+  <!-- ===== PURCHASE MODAL ===== -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎟️ Buy Tickets</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <div class="event-summary">
+          <span class="big-emoji" id="modal-event-emoji">🎫</span>
+          <div class="event-summary-info">
+            <h4 id="modal-event-name">Event Name</h4>
+            <p id="modal-event-meta">Date · Venue</p>
+          </div>
+        </div>
+        <form id="ticket-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="buyer-name" placeholder="Jane Smith" required>
+            </div>
+            <div class="form-group">
+              <label>Tickets *</label>
+              <input type="number" id="ticket-qty" value="1" min="1" max="10" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input type="email" id="buyer-email" placeholder="jane@example.com" required>
+          </div>
+          <div class="order-total">
+            <div>
+              <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.2rem">ORDER TOTAL</div>
+              <div class="total-price" id="order-total-price">$0.00</div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);text-align:right">Instant confirmation</div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="submit-btn">✅ Confirm Purchase</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="footer-logo">TICKETZONE</div>
+    <p>© 2026 TicketZone · Powered by Firebase · <a href="admin.html" style="color:var(--accent)">Admin</a></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

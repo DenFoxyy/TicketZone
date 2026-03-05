@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Ticket Zone</title>
+  <link rel="stylesheet" href="admin-styles.css">
+
+  <!-- Firebase v8 compat (Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <!-- Firebase config + db init -->
+  <script src="firebase-config.js"></script>
+</head>
+<body>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">TICKET<span>ZONE</span></div>
+      <div class="login-subtitle">Admin Panel · Staff Only</div>
+      <h2>SIGN IN</h2>
+      <div class="login-error" id="login-error"></div>
+      <form id="login-form">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="admin-username" placeholder="admin" autocomplete="off" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="admin-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Login →</button>
+      </form>
+      <a href="index.html" class="back-link">← Back to Ticket Shop</a>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN PANEL ===== -->
+  <div id="admin-panel">
+
+    <!-- Top bar -->
+    <div class="admin-top-bar">
+      <div class="admin-logo">TICKETZONE ADMIN</div>
+      <div class="admin-user-info">
+        <span>Logged in as <strong>admin</strong></span>
+        <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+        <a href="index.html" class="btn-icon">← Shop</a>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Dashboard</button>
+      <button class="tab-btn"        data-tab="orders"    onclick="switchTab('orders')">📋 Orders</button>
+      <button class="tab-btn"        data-tab="events"    onclick="switchTab('events')">🎫 Events</button>
+    </div>
+
+    <div class="admin-content">
+
+      <!-- ===== DASHBOARD TAB ===== -->
+      <div class="tab-panel active" id="tab-dashboard">
+        <div class="stats-grid" style="margin-top:0.5rem">
+          <div class="stat-card"><div class="stat-label">Total Events</div>   <div class="stat-value accent" id="stat-events">…</div></div>
+          <div class="stat-card"><div class="stat-label">Confirmed Orders</div><div class="stat-value"        id="stat-orders">…</div></div>
+          <div class="stat-card"><div class="stat-label">Tickets Sold</div>   <div class="stat-value green"   id="stat-tickets">…</div></div>
+          <div class="stat-card"><div class="stat-label">Total Revenue</div>  <div class="stat-value accent"  id="stat-revenue">…</div></div>
+        </div>
+        <div class="section-header">
+          <h2>RECENT ORDERS</h2>
+          <button class="btn-icon" onclick="switchTab('orders')">View All →</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Ref</th><th>Customer</th><th>Event</th><th>Tickets</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="recent-orders-body">
+              <tr class="empty-row"><td colspan="6"><div class="spinner"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== ORDERS TAB ===== -->
+      <div class="tab-panel" id="tab-orders">
+        <div class="section-header">
+          <h2>ALL ORDERS</h2>
+          <button class="btn-icon" onclick="loadOrders()">🔄 Refresh</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Ref</th><th>Customer</th><th>Event</th><th>Date</th><th>Qty</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="orders-body">
+              <tr class="empty-row"><td colspan="7">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== EVENTS TAB ===== -->
+      <div class="tab-panel" id="tab-events">
+
+        <div class="section-header">
+          <h2>ALL EVENTS</h2>
+          <div style="display:flex;gap:0.5rem">
+            <button class="btn-icon" onclick="seedSampleEvents()">🌱 Add Sample Events</button>
+            <button class="btn-icon" onclick="loadEventsAdmin()">🔄 Refresh</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper" style="margin-bottom:2rem">
+          <table>
+            <thead><tr><th>Event</th><th>Category</th><th>Date</th><th>Price</th><th>Seats</th><th>Sales</th><th>Actions</th></tr></thead>
+            <tbody id="events-admin-body">
+              <tr class="empty-row"><td colspan="7">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-header"><h2>ADD NEW EVENT</h2></div>
+        <form class="add-event-form" id="add-event-form">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Event Title *</label>
+              <input type="text" id="ev-title" placeholder="e.g. Summer Jazz Festival" required>
+            </div>
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="ev-category" required>
+                <option value="">-- Select --</option>
+                <option value="Music">🎵 Music</option>
+                <option value="Sports">⚽ Sports</option>
+                <option value="Comedy">😂 Comedy</option>
+                <option value="Conference">💻 Conference</option>
+                <option value="Art">🎨 Art</option>
+                <option value="Film">🎬 Film</option>
+                <option value="Other">🎭 Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Emoji</label>
+              <input type="text" id="ev-emoji" placeholder="e.g. 🎸" maxlength="4">
+            </div>
+            <div class="form-group">
+              <label>Date *</label>
+              <input type="date" id="ev-date" required>
+            </div>
+            <div class="form-group">
+              <label>Time *</label>
+              <input type="time" id="ev-time" required>
+            </div>
+            <div class="form-group full">
+              <label>Venue *</label>
+              <input type="text" id="ev-venue" placeholder="e.g. Madison Square Garden" required>
+            </div>
+            <div class="form-group">
+              <label>Ticket Price ($) *</label>
+              <input type="number" id="ev-price" placeholder="29.99" min="0" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label>Total Seats *</label>
+              <input type="number" id="ev-seats" placeholder="200" min="1" required>
+            </div>
+            <div class="form-group full">
+              <label>Description *</label>
+              <textarea id="ev-desc" rows="3" placeholder="Brief description of the event…" required></textarea>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="add-event-btn" style="max-width:200px">
+            ➕ Add Event
+          </button>
+        </form>
+
+      </div><!-- /tab-events -->
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-panel -->
+
+  <script src="admin.js"></script>
+</body>
+</html>
